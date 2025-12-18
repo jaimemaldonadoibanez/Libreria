@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📚 Biblioteca Digital Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    :root {
+        --primary: #1a5c37;
+        --primary-light: #2d8a54;
+        --accent: #fbbf24;
+        --bg-main: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://dical.es/modules/ph_simpleblog/covers/78.jpg');
+        --glass: rgba(255, 255, 255, 0.85);
+        --glass-dark: rgba(15, 23, 42, 0.9);
+        --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    /* Scrollbar Personalizado */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+    ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+
+    body {
+        font-family: 'Outfit', sans-serif;
+        margin: 0;
+        background: var(--bg-main);
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        color: #1e293b;
+        min-height: 100vh;
+        overflow-x: hidden;
+    }
+
+    header {
+        background: linear-gradient(135deg, #064e3b 0%, #1a5c37 100%);
+        color: white;
+        padding: 60px 20px;
+        text-align: center;
+        clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+
+    header h1 { 
+        margin: 0; 
+        font-size: 42px; 
+        letter-spacing: -1px;
+        text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        animation: dropDown 0.8s ease-out;
+    }
+
+    @keyframes dropDown { from { transform: translateY(-50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    /* MENU CARDS */
+    .menu-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 20px;
+        padding: 0 40px;
+        max-width: 1100px;
+        margin: -40px auto 40px;
+        position: relative;
+        z-index: 100;
+    }
+
+    .card {
+        background: var(--glass);
+        backdrop-filter: blur(12px);
+        padding: 25px 15px;
+        border-radius: 24px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        border: 1px solid rgba(255,255,255,0.6);
+        text-align: center;
+        cursor: pointer;
+        transition: var(--transition);
+        animation: fadeIn 0.5s ease-out both;
+    }
+
+    .card:hover { 
+        transform: translateY(-12px) scale(1.05); 
+        background: white;
+        border-color: var(--primary-light);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+
+    .card i { font-size: 32px; margin-bottom: 15px; color: var(--primary); transition: 0.3s; }
+    .card:hover i { color: var(--primary-light); transform: rotate(-10deg); }
+
+    /* CONTENT BOXES */
+    .content-box {
+        display: none;
+        background: rgba(255, 255, 255, 0.95);
+        padding: 40px;
+        max-width: 1000px;
+        margin: 0 auto 50px;
+        border-radius: 30px;
+        box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+        border: 1px solid white;
+        animation: scaleIn 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    }
+
+    @keyframes scaleIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    .box-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        border-bottom: 3px solid #f1f5f9;
+        padding-bottom: 15px;
+    }
+
+    /* CATALOGO STYLES */
+    .catalogo-layout { display: flex; gap: 30px; min-height: 600px; }
+    
+    .listado-libros-grid {
+        flex: 0 0 40%;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        max-height: 600px;
+        overflow-y: auto;
+        padding: 10px;
+    }
+
+    .libro-item {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 15px;
+        background: white;
+        border-radius: 20px;
+        border: 2px solid transparent;
+        cursor: pointer;
+        transition: var(--transition);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .libro-item:hover { 
+        transform: translateX(10px); 
+        border-color: var(--primary-light);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+
+    .libro-portada-lista { 
+        width: 65px; height: 90px; object-fit: cover; border-radius: 10px; 
+        box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+    }
+
+    /* PREVIEW PANEL */
+    .detalle-libro-preview {
+        flex: 1;
+        background: var(--glass-dark);
+        border-radius: 30px;
+        position: relative;
+        overflow: hidden;
+        color: white;
+        height: 600px;
+        box-shadow: inset 0 0 50px rgba(0,0,0,0.5);
+    }
+
+    .portada-fondo {
+        position: absolute;
+        width: 100%; height: 100%;
+        object-fit: cover;
+        filter: blur(30px) brightness(0.3);
+        opacity: 0.6;
+        z-index: 1;
+        transition: 1s ease;
+    }
+
+    .detalle-contenido { 
+        position: relative; z-index: 2; padding: 30px; height: 100%; 
+        box-sizing: border-box; display: flex; flex-direction: column; overflow-y: auto;
+    }
+
+    .portada-detalle-superior {
+        width: 180px; height: 260px; object-fit: cover; border-radius: 15px;
+        margin: 0 auto 25px; display: block;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.7);
+        border: 3px solid rgba(255,255,255,0.2);
+        animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+
+    .sinopsis-box {
+        background: rgba(255,255,255,0.12);
+        backdrop-filter: blur(8px);
+        padding: 25px;
+        border-radius: 20px;
+        margin-top: 20px;
+        font-size: 15px;
+        line-height: 1.7;
+        border: 1px solid rgba(255,255,255,0.1);
+        text-align: justify;
+    }
+
+    /* BUTTONS */
+    .btn-action {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+        color: white; border: none; padding: 16px; border-radius: 15px; font-weight: 700;
+        cursor: pointer; transition: var(--transition); box-shadow: 0 8px 20px rgba(26, 92, 55, 0.3);
+    }
+
+    .btn-action:hover { transform: translateY(-3px); box-shadow: 0 12px 25px rgba(26, 92, 55, 0.5); }
+
+    /* INPUTS */
+    input, textarea {
+        background: #f8fafc; border: 2px solid #e2e8f0; padding: 14px; border-radius: 15px;
+        transition: 0.3s;
+    }
+    input:focus { border-color: var(--primary); outline: none; background: white; box-shadow: 0 0 15px rgba(26, 92, 55, 0.1); }
+
+    .close-btn { 
+        background: #fee2e2; color: #ef4444; border: none; padding: 10px 18px; 
+        border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.3s;
+    }
+    .close-btn:hover { background: #ef4444; color: white; }
+</style>
+</head>
+<body>
+
+<header>
+    <h1><i class="fa-solid fa-book-journal-whills"></i> Mi Biblioteca Digital Pro</h1>
+</header>
+
+<div class="menu-container">
+    <div class="card" style="animation-delay: 0.1s" onclick="openBox('boxAgregarLibro')"><i class="fa-solid fa-plus-circle"></i><span>Nuevo Libro</span></div>
+    <div class="card" style="animation-delay: 0.2s" onclick="openBox('boxRegistrarSocio')"><i class="fa-solid fa-user-plus"></i><span>Nuevo Socio</span></div>
+    <div class="card" style="animation-delay: 0.3s" onclick="openBox('boxPrestarLibro')"><i class="fa-solid fa-hand-holding-hand"></i><span>Préstamo</span></div>
+    <div class="card" style="animation-delay: 0.4s" onclick="openBox('boxDevolverLibro')"><i class="fa-solid fa-rotate-left"></i><span>Devolución</span></div>
+    <div class="card" style="animation-delay: 0.5s" onclick="openBox('boxCatalogo'); mostrarCatalogo()"><i class="fa-solid fa-layer-group"></i><span>Catálogo</span></div>
+    <div class="card" style="animation-delay: 0.6s" onclick="openBox('boxSocios'); mostrarSocios()"><i class="fa-solid fa-users-gear"></i><span>Socios</span></div>
+</div>
+
+<div id="boxAgregarLibro" class="content-box">
+    <div class="box-header"><h2>Añadir a la Colección</h2><button class="close-btn" onclick="closeBox('boxAgregarLibro')"><i class="fa-solid fa-xmark"></i></button></div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <input type="text" id="titulo" placeholder="Título del Libro">
+        <input type="text" id="autor" placeholder="Autor">
+        <input type="number" id="isbn" placeholder="Código ISBN (Números)">
+        <input type="text" id="categoria" placeholder="Género / Categoría">
+    </div>
+    <input type="text" id="urlPortada" placeholder="URL de la imagen de portada">
+    <textarea id="sinopsisInput" placeholder="Escribe la sinopsis completa aquí..."></textarea>
+    <button class="btn-action" onclick="agregarLibro()">Guardar en Estantería</button>
+</div>
+
+<div id="boxRegistrarSocio" class="content-box">
+    <div class="box-header"><h2>Registrar Socio</h2><button class="close-btn" onclick="closeBox('boxRegistrarSocio')"><i class="fa-solid fa-xmark"></i></button></div>
+    <input type="text" id="nombreSocio" placeholder="Nombre completo">
+    <input type="number" id="idSocio" placeholder="Número de ID único">
+    <button class="btn-action" onclick="registrarSocio()">Crear Ficha de Socio</button>
+</div>
+
+<div id="boxPrestarLibro" class="content-box">
+    <div class="box-header"><h2>Gestión de Préstamo</h2><button class="close-btn" onclick="closeBox('boxPrestarLibro')"><i class="fa-solid fa-xmark"></i></button></div>
+    <input type="number" id="isbnPrestamo" placeholder="ISBN del Libro">
+    <input type="number" id="idSocioPrestamo" placeholder="ID del Socio">
+    <button class="btn-action" onclick="prestarLibro()">Confirmar Salida</button>
+</div>
+
+<div id="boxDevolverLibro" class="content-box">
+    <div class="box-header"><h2>Gestión de Devolución</h2><button class="close-btn" onclick="closeBox('boxDevolverLibro')"><i class="fa-solid fa-xmark"></i></button></div>
+    <input type="number" id="isbnDevolucion" placeholder="ISBN del Libro">
+    <input type="number" id="idSocioDevolucion" placeholder="ID del Socio">
+    <button class="btn-action" onclick="devolverLibro()">Confirmar Entrada</button>
+</div>
+
+<div id="boxCatalogo" class="content-box">
+    <div class="box-header"><h2>Explorador de Obras</h2><button class="close-btn" onclick="closeBox('boxCatalogo')">Cerrar</button></div>
+    <div class="catalogo-layout">
+        <div id="catalogo-listado" class="listado-libros-grid"></div>
+        <div class="detalle-libro-preview">
+            <img id="portada-fondo" class="portada-fondo" src="">
+            <div id="detalle-preview" class="detalle-contenido">
+                <div style="height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center">
+                    <i class="fa-solid fa-book-open" style="font-size: 50px; margin-bottom: 20px; opacity: 0.3"></i>
+                    <p>Selecciona un libro para revelar sus secretos</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="boxSocios" class="content-box">
+    <div class="box-header"><h2>Base de Datos de Socios</h2><button class="close-btn" onclick="closeBox('boxSocios')"><i class="fa-solid fa-xmark"></i></button></div>
+    <div id="lista-socios-render"></div>
+</div>
+
+<script>
+    class Libro {
+        constructor(titulo, autor, isbn, categoria, urlPortada, sinopsis) {
+            this.titulo = titulo; this.autor = autor; this.isbn = isbn;
+            this.categoria = categoria; this.disponible = true; this.prestadoA = "Nadie";
+            this.urlPortada = urlPortada || 'https://via.placeholder.com/300x450?text=Libro';
+            this.sinopsis = sinopsis || "Sinopsis no disponible en este momento.";
+        }
+    }
+
+    class Socio {
+        constructor(nombre, idSocio) {
+            this.nombre = nombre; this.idSocio = idSocio; this.librosPrestados = [];
+        }
+    }
+
+    class Biblioteca {
+        constructor() {
+            this.catalogo = []; this.socios = [];
+            this.inicializarDatos();
+        }
+        inicializarDatos() {
+            this.catalogo.push(new Libro("Halo: The Fall of Reach", "Eric Nylund", "25172552", "Ciencia Ficción", "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSgaxDaVFie5bOu0wr3ndILYjbyLmNqwVAb_u1h7_FgoJI6ADhLxCTSYmsqicZyQ9F-WaiXMN-WczvfoAf3VCu1HHg2i3DKcdgbDZyLdw&s=10", "La Caída de Reach tiene lugar en el universo de Halo entre el año 2517 hasta los eventos de 2552. En el universo Halo es posible viajar más rápido que la velocidad de la luz, a través del desliespacio; un espacio donde la relatividad especial no aplica. Esto permite a los humanos colonizar cientos de planetas, los cuales son administrados por el Mando Espacial de las Naciones Unidas (UNSC o MENU en español). Sintiéndose reprimidas por el régimen autoritario del UNSC, algunas colonias se rebelan. Por temor a que los rebeldes desintegren el Consejo de Seguridad, los altos mandos militares aprueban el Proyecto SPARTAN-II; un escuadrón secreto de súper soldados para reprimir discretamente la rebelión."));
+            
+            this.catalogo.push(new Libro("Los guardianes de Ga Hoole I: La captura", "E.L. Swann", "98765432", "Literatura fantástica", "https://books.google.com.bo/books/content?id=Pr6s5dVChKwC&printsec=frontcover&img=1&zoom=1", "Soren nace en el bosque de Tyto, un reino tranquilo en el que habitan las lechuzas comunes. Soren es capturado y trasladado a un desfiladero sombrío e inhóspito. Lo llaman un orfanato, pero la joven lechuza cree que es algo mucho peor. Soren y sus amigos se unen para buscar la verdad y proteger el mundo de las lechuzas de un peligro inconcebible."));
+            
+            this.catalogo.push(new Libro("Harry Potter y la piedra filosofal", "J. K. Rowling", "11223344", "Novela", "https://static.wikia.nocookie.net/esharrypotter/images/9/9a/Harry_Potter_y_la_Piedra_Filosofal_Portada_Espa%C3%B1ol.PNG", "Harry Potter se ha quedado huérfano y vive en casa de sus abominables tíos y el insoportable primo Dudley. Harry se siente muy triste y solo, hasta que un buen día recibe una carta que cambiará su vida para siempre. En ella le comunican que ha sido aceptado como alumno en el Colegio Hogwarts de Magia."));
+            
+            this.socios.push(new Socio("Ana García", 101));
+        }
+        buscarLibro(isbn) { return this.catalogo.find(l => l.isbn == isbn); }
+        buscarSocio(id) { return this.socios.find(s => s.idSocio == id); }
+    }
+
+    const biblio = new Biblioteca();
+
+    function openBox(id) {
+        document.querySelectorAll('.content-box').forEach(b => b.style.display = 'none');
+        document.getElementById(id).style.display = 'block';
+    }
+    function closeBox(id) { document.getElementById(id).style.display = 'none'; }
+
+    function registrarSocio() {
+        const n = document.getElementById("nombreSocio").value;
+        const i = document.getElementById("idSocio").value;
+        if(n && i) {
+            biblio.socios.push(new Socio(n, i));
+            alert("✨ Socio registrado correctamente.");
+            document.getElementById("nombreSocio").value = "";
+            document.getElementById("idSocio").value = "";
+        }
+    }
+
+    function mostrarSocios() {
+        document.getElementById("lista-socios-render").innerHTML = biblio.socios.map(s => `
+            <div class="libro-item" style="margin-bottom:10px; border-left: 6px solid var(--primary)">
+                <div><strong>${s.nombre}</strong><br><small>ID: ${s.idSocio}</small></div>
+                <div style="margin-left: auto; font-weight: bold; color: var(--primary)">${s.librosPrestados.length} libros</div>
+            </div>`).join("");
+    }
+
+    function mostrarCatalogo() {
+        document.getElementById("catalogo-listado").innerHTML = biblio.catalogo.map(l => `
+            <div class="libro-item" onclick="mostrarDetalleLibro('${l.isbn}')">
+                <img src="${l.urlPortada}" class="libro-portada-lista">
+                <div class="libro-info">
+                    <h4 style="margin:0; font-size:16px">${l.titulo}</h4>
+                    <p style="margin:4px 0; font-size:13px; color:#64748b">${l.autor}</p>
+                    <span style="font-size:11px; padding:3px 8px; border-radius:10px; background:${l.disponible?'#dcfce7':'#fee2e2'}; color:${l.disponible?'#166534':'#991b1b'}">
+                        ${l.disponible?'Disponible':'En préstamo'}
+                    </span>
+                </div>
+            </div>`).join("");
+    }
+
+    function mostrarDetalleLibro(isbn) {
+        const l = biblio.buscarLibro(isbn);
+        const fondo = document.getElementById('portada-fondo');
+        fondo.style.opacity = '0';
+        setTimeout(() => {
+            fondo.src = l.urlPortada;
+            fondo.style.opacity = '0.6';
+        }, 200);
+
+        document.getElementById('detalle-preview').innerHTML = `
+            <div style="animation: scaleIn 0.5s ease-out">
+                <img src="${l.urlPortada}" class="portada-detalle-superior">
+                <h2 style="margin:0; text-align:center; font-size:28px">${l.titulo}</h2>
+                <p style="text-align:center; opacity:0.8; margin:10px 0">
+                    <i class="fa-solid fa-pen-nib"></i> ${l.autor} | <i class="fa-solid fa-tag"></i> ${l.categoria}
+                </p>
+                <div style="display:flex; justify-content:center; gap:15px; font-size:13px; margin-bottom:20px">
+                    <span><strong>ISBN:</strong> ${l.isbn}</span>
+                    <span><strong>Estado:</strong> ${l.disponible?'En Estantería':'Prestado a '+l.prestadoA}</span>
+                </div>
+                <div class="sinopsis-box">
+                    <strong style="color: var(--accent)"><i class="fa-solid fa-quote-left"></i> Resumen de la obra</strong><br><br>
+                    ${l.sinopsis}
+                </div>
+            </div>
+        `;
+    }
+
+    function agregarLibro() {
+        const t = document.getElementById("titulo").value, a = document.getElementById("autor").value;
+        const i = document.getElementById("isbn").value, c = document.getElementById("categoria").value;
+        const u = document.getElementById("urlPortada").value, s = document.getElementById("sinopsisInput").value;
+        if(t && a && i) {
+            biblio.catalogo.push(new Libro(t, a, i, c, u, s));
+            alert("📚 ¡Libro añadido al inventario!");
+            document.querySelectorAll('#boxAgregarLibro input, #boxAgregarLibro textarea').forEach(el => el.value = "");
+            mostrarCatalogo();
+        } else alert("⚠️ Por favor, rellena los campos obligatorios.");
+    }
+
+    function prestarLibro() {
+        const l = biblio.buscarLibro(document.getElementById("isbnPrestamo").value);
+        const s = biblio.buscarSocio(document.getElementById("idSocioPrestamo").value);
+        if(l && s && l.disponible) {
+            l.disponible = false; l.prestadoA = s.nombre;
+            s.librosPrestados.push(l.titulo); 
+            alert("✅ Préstamo realizado con éxito."); 
+            mostrarCatalogo();
+        } else alert("❌ Error: Libro no disponible o socio inexistente.");
+    }
+
+    function devolverLibro() {
+        const l = biblio.buscarLibro(document.getElementById("isbnDevolucion").value);
+        const s = biblio.buscarSocio(document.getElementById("idSocioDevolucion").value);
+        if(l && s && !l.disponible) {
+            l.disponible = true; l.prestadoA = "Nadie";
+            s.librosPrestados = s.librosPrestados.filter(t => t !== l.titulo);
+            alert("📦 Libro devuelto a la colección."); 
+            mostrarCatalogo();
+        } else alert("❌ Error en la devolución.");
+    }
+</script>
+
+</body>
+</html>
